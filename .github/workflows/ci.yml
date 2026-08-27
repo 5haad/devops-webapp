@@ -34,17 +34,21 @@ jobs:
           date
 
       - name: Slack Success Notification
-        if: success()
+        if: success() && env.SLACK_WEBHOOK_URL != ''
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           curl -X POST \
           -H 'Content-type: application/json' \
           --data '{"text":"CI Pipeline SUCCESS: devops-webapp build completed successfully."}' \
-          "${{ secrets.SLACK_WEBHOOK_URL }}"
+          "$SLACK_WEBHOOK_URL"
 
       - name: Slack Failure Notification
-        if: failure()
+        if: failure() && env.SLACK_WEBHOOK_URL != ''
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           curl -X POST \
           -H 'Content-type: application/json' \
           --data '{"text":"CI Pipeline FAILED: devops-webapp build failed."}' \
-          "${{ secrets.SLACK_WEBHOOK_URL }}"
+          "$SLACK_WEBHOOK_URL"
